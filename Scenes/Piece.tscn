@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://b226opcx842bx"]
+
+[ext_resource type="Texture2D" uid="uid://dqipq71n8gsb5" path="res://Assets/player_one_piece.png" id="1_8q0ws"]
+[ext_resource type="Script" uid="uid://cngynde2tn66c" path="res://Scenes/piece.gd" id="2_qtafc"]
+
+[node name="Piece" type="Sprite2D"]
+texture = ExtResource("1_8q0ws")
+script = ExtResource("2_qtafc")
