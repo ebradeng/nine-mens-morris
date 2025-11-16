@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c17oh6e1arycl"
-path="res://.godot/imported/empty_tile.png-fe5e72a0835e22d2f201da7df6c7e073.ctex"
+uid="uid://bh3eoekugeomo"
+path="res://.godot/imported/board_line.svg-53c30d3701379f154de551e5632e9c37.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/empty_tile.png"
-dest_files=["res://.godot/imported/empty_tile.png-fe5e72a0835e22d2f201da7df6c7e073.ctex"]
+source_file="res://Assets/board_line.svg"
+dest_files=["res://.godot/imported/board_line.svg-53c30d3701379f154de551e5632e9c37.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
