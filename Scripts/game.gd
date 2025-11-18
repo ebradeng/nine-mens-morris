@@ -5,9 +5,9 @@ extends Node
 @onready var highlights_root: Node2D = %Highlights
 @onready var board_lines_root: Node2D = %BoardLines
 @onready var net := $Net as JsonRpcClient
+var js_bridge : JSBridge
 
 const TEX_HIGHLIGHT := preload("res://Assets/empty_tile_flash.png")
-const DEFAULT_RPC_URL := "ws://127.0.0.1:8080/ws"
 
 var _highlight_nodes: Array[Node2D] = []
 var _highlight_tweens: Array[Tween] = []
@@ -55,7 +55,7 @@ var current := P1
 var selected := -1		# currently selected piece index (during moving)
 var removing := false	# true when a mill was just formed and we must remove
 
-
+## Connects to Browser Window
 func _ready() -> void:
 	# board state
 	cells.resize(24)
@@ -75,14 +75,55 @@ func _ready() -> void:
 			p.point_clicked.connect(_on_point_clicked)
 
 	_update_ui("Local/online play – Player 1 to place (9 left)")
-
+	
+	#region Create and attach subsystems
+	js_bridge = JSBridge.new()
+	add_child(js_bridge)
+	#endregion
 	# networking setup
 	_setup_network()
+	print("Bridge node:", js_bridge, " valid:", js_bridge != null and is_instance_valid(js_bridge))
+	print("Has signal message_received: ", "message_received" in js_bridge)
+	print("Method exists: ", self.has_method("_on_message_from_browser"))
+	var ok := js_bridge.message_received.connect(self._on_message_from_browser)
+	print("Connected message_received? -> ", ok)
 
+## Browser Handler
+func _on_message_from_browser(data: Variant) -> void:
+	print("Message frorm Broeser")
+	var rpc_msg = JSON.parse_string(data)
+	if rpc_msg == null:
+		print("Failed to parse data from browser: %s." % data)
+		return
+		
+	# Safety check, determine if JSON is an Object before checking it's an RPC.
+	if typeof(rpc_msg) != TYPE_DICTIONARY:
+		print("[GODOT] Message data type was: %s."%type_string(typeof(rpc_msg)))
+		return
+		
+	# Check if the parsed JSON has the expected structure
+	if not rpc_msg.has("method"):
+		print("[GODOT] Invalid message format: missing `method`.")
+		return
+		
+	var method = rpc_msg["method"]	
+	# Check if params exist before accessing payload
+	if not rpc_msg.has("params") or not rpc_msg["params"].has("payload"):
+		print("[GODOT] Invalid message format: missing `params.payload`.")
+		return
+		
+	var payload = rpc_msg["params"]["payload"]
+	
+	if method == "socket_url":
+		print('[GODOT] Received socket url: %s'%payload)
+		if net == null or not is_instance_valid(net):
+			print("Error, net is not set up")
+			return
+		net.connect_to_server(str(payload))
 
 # --- networking helpers ----------------------------------------------------
-
 func _setup_network() -> void:
+	print("setupn net")
 	if net == null or not is_instance_valid(net):
 		online_enabled = false
 		_on_net_local_only()
@@ -93,16 +134,6 @@ func _setup_network() -> void:
 	net.disconnected.connect(_on_net_disconnected)
 	net.notification.connect(_on_net_notification)
 
-	var url := DEFAULT_RPC_URL
-
-	if Engine.has_singleton("JSBridge"):
-		var jb: Object = Engine.get_singleton("JSBridge")
-		if jb and jb.has_method("get_websocket_url"):
-			var maybe_url: String = jb.get_websocket_url() as String
-			if maybe_url != "":
-				url = maybe_url
-
-	net.connect_to_server(url)
 
 
 func _on_net_connected() -> void:

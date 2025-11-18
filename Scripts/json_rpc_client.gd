@@ -11,6 +11,7 @@ var _was_open: bool = false
 
 
 func connect_to_server(url: String) -> void:
+	print("connecting to server")
 	_url = url
 	var err := _peer.connect_to_url(url)
 	if err != OK:
