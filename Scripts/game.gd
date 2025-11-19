@@ -44,7 +44,7 @@ const MILLS := [
 
 # colors for mill lines
 const P1_MILL := Color(1.0, 0.55, 0.0)	# orange
-const P2_MILL := Color(0.25, 0.60, 1.0)	# blue
+const P2_MILL := Color(0.122, 0.416, 0.678, 1.0)	# blue
 
 var _mill_lines: Array[CanvasItem] = []	# 16 entries, same order as MILLS
 
@@ -196,6 +196,7 @@ func _refresh_mill_lines() -> void:
 		if a != EMPTY and a == b and b == c:
 			_pulse_line(line)
 			line.visible = true
+			line.z_index = 20
 			line.modulate = (P1_MILL if a == P1 else P2_MILL)
 		else:
 			line.visible = false
@@ -266,8 +267,11 @@ func _handle_move_click(idx: int) -> void:
 	var moves := legal_moves_from(selected, current)
 	if idx in moves:
 		var from_idx := selected
-		_move_piece(selected, idx, current)
+
 		_set_piece_selected(from_idx, false)
+
+		_move_piece(from_idx, idx, current)
+
 		selected = -1
 		_clear_highlights()
 
@@ -277,7 +281,6 @@ func _handle_move_click(idx: int) -> void:
 		else:
 			_next_turn_or_advance()
 
-		# Tell other browsers
 		_rpc_send_move(from_idx, idx, current)
 
 
@@ -401,6 +404,7 @@ func _spawn_piece(idx: int, player: int) -> void:
 	pieces_root.add_child(piece)
 	piece.global_position = _point_pos(idx)
 	piece.set_team(player)
+	piece.z_index = 100
 	piece_nodes[idx] = piece
 
 

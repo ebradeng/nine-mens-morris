@@ -125,7 +125,9 @@ index = 23
 [node name="Pieces" type="Node2D" parent="."]
 unique_name_in_owner = true
 z_index = 10
+z_as_relative = false
 position = Vector2(-524, -152)
+scale = Vector2(1.25, 1.25)
 
 [node name="Board" type="Node" parent="."]
 script = ExtResource("2_8gbba")
@@ -137,10 +139,10 @@ script = ExtResource("4_21xkr")
 zoom = Vector2(0.8, 0.8)
 
 [node name="BoardCard" type="PanelContainer" parent="."]
-offset_left = -473.0
-offset_top = -362.0
-offset_right = 476.0
-offset_bottom = 360.0
+offset_left = -917.0
+offset_top = -504.0
+offset_right = 853.0
+offset_bottom = 506.0
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_kry3j")
 
@@ -259,6 +261,8 @@ texture = ExtResource("4_kry3j")
 
 [node name="mill_line1" type="Sprite2D" parent="BoardLines"]
 visible = false
+z_index = -10
+z_as_relative = false
 position = Vector2(0, -310)
 scale = Vector2(2, 3)
 texture = SubResource("CompressedTexture2D_kry3j")
@@ -316,6 +320,8 @@ texture = SubResource("CompressedTexture2D_kry3j")
 
 [node name="mill_line10" type="Sprite2D" parent="BoardLines"]
 visible = false
+z_index = -10
+z_as_relative = false
 position = Vector2(110, 0)
 rotation = 1.5707964
 scale = Vector2(0.7, 3)
