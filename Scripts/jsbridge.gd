@@ -10,99 +10,46 @@ class_name JSBridge
 signal message_received(data)
 
 func _ready() -> void:
+	print("JSBridge instance is: ", self)
 	if Engine.has_singleton("JavaScriptBridge"):
 		var js = Engine.get_singleton("JavaScriptBridge")
 		js.eval("""
-			// Initialize message queue if it doesn't exist
-			if (!window.godotMessageQueue) {
-				window.godotMessageQueue = [];
-			}
-			
 			window.addEventListener("message", (event) => {
 				// Push messages to queue instead of overwriting
-				window.godotMessageQueue.push(event.data);
+				window.godotMessage = event.data;
 			});
 		""")
-		print("[JSBridge] Listening for messages from browser with queue.")
+		print("[JSBridge] Listening for messages from browser.")
 		set_process(true)
 	else:
 		push_error("JS Bridge did not connect")
 
 func _process(_delta: float) -> void:
-	# Poll for new messages from JS queue
+	# Safety check:
 	if not Engine.has_singleton("JavaScriptBridge"):
 		push_error("Engine has no JavaScriptBridge singleton")
 		return
-		
+	# Poll browser
 	var js = Engine.get_singleton("JavaScriptBridge")
-	var msg_array = js.eval("window.godotMessageQueue")
-	
-	# Check if queue exists and has messages
-	if msg_array == null or str(msg_array) == "undefined":
-		return
-		
-	if msg_array is Array and msg_array.size() > 0:
-		# Make a copy of the array to process
-		var messages_to_process = msg_array.duplicate()
-		
-		# Process each message in order
-		for msg in messages_to_process:
-			if msg != null and msg != "":
-				#region fire message_received signal!
-				emit_signal("message_received", msg)
-				#endregion
-		
-		# Remove only the processed messages from the queue
-		# This handles the case where new messages arrived while processing
-		var remove_count = messages_to_process.size()
-		js.eval("window.godotMessageQueue = window.godotMessageQueue.slice(%d);" % remove_count)
-
-func get_websocket_url() -> String:
-	# This function is only used when running in a browser.
-	# It retrieves the WebSocket URL from JavaScript.
-	if Engine.has_method("js_eval"):
-		var js = """
-			if (window && window.SERVER_WS_URL) {
-				window.SERVER_WS_URL;
-			} else {
-				"";
-			}
-		"""
-		var result = JavaScriptBridge.eval(js)
-		return str(result)
-	return ""
+	var msg = js.eval("window.godotMessage")
+	if msg != null and msg != "undefined":
+		#region fire message_received signal!
+		print("Fire Signal!")
+		emit_signal("message_received", msg)
+		#endregion
+		# clear after reading
+		js.eval("window.godotMessage = undefined")
 
 ## [b]Sends a JSON-compatible object to the browser window.[/b]
 func send_to_browser(data: Variant) -> void:
-	if not Engine.has_singleton("JavaScriptBridge"):
-		push_error("[JSBridge] Engine has no JavaScriptBridge singleton")
-		return
-
-	if data == null:
-		push_error("[JSBridge] Cannot send null data to browser")
-		return
-
-	if data == "":
-		push_error("[JSBridge] Cannot send empty string to browser")
-		return
-
+	# Check if data is JSON-compatible
 	var json_text = JSON.stringify(data)
 	if json_text == null or json_text == "":
 		push_error("[JSBridge] JSON.stringify failed for data: %s" % str(data))
 		return
-		
-	var js = Engine.get_singleton("JavaScriptBridge")
-	
-	# Use a safer approach to send the message
-	var js_code = """
-		try {
-			var messageData = %s;
-			window.parent.postMessage(messageData, '*');
-		} catch(e) {
-			console.error('JSBridge send error:', e);
-		}
-	""" % json_text
-	
-	js.eval(js_code)
-	
-	
+	# Send to browser
+	if Engine.has_singleton("JavaScriptBridge"):
+		var js = Engine.get_singleton("JavaScriptBridge")
+		js.eval("window.parent.postMessage(" + json_text + ", '*');")
+	else:
+		push_error("Engine has no JavaScriptBridge singleton")
